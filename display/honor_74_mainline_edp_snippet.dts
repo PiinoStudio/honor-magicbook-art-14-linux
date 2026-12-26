@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: GPL-2.0 OR BSD-3-Clause
+/*
+ * Minimal Device Tree delta for mainline Linux v7.4:
+ *   arch/arm64/boot/dts/qcom/x1e80100-honor-magicbook-art-14.dts
+ *
+ * Mainline Linux 7.4 leaves the internal eDP controller (mdss_dp3) and PHY
+ * (mdss_dp3_phy) disabled. Merging the overrides below enables the native
+ * 3120x2080@120Hz OLED panel (EDO 0x4179) together with:
+ *   display/patch_honor_native_120hz_oled_v7.4.diff
+ *
+ * IMPORTANT: NEVER remove `regulator-always-on;` from `vreg_misc_3p3`
+ * (regulator-misc-3p3) — it powers the touchscreen, keyboard, and touchpad,
+ * and removing it causes blackscreen failures on resume.
+ */
+
+&mdss_dp3_phy {
+	vdda-phy-supply = <&vreg_l3j_0p8>;
+	vdda-pll-supply = <&vreg_l2j_1p2>;
+	status = "okay";
+};
+
+&pmc8380_3_gpios {
+	edp_bl_en: edp-bl-en-state {
+		pins = "gpio4";
+		function = "normal";
+		power-source = <0>;
+		input-disable;
+		output-enable;
+	};
+};
+
+&mdss_dp3 {
+	pinctrl-0 = <&edp0_hpd_default>;
+	pinctrl-names = "default";
+	status = "okay";
+
+	ports {
+		port@1 {
+			reg = <1>;
+
+			mdss_dp3_out: endpoint {
+				data-lanes = <0 1 2 3>;
+				link-frequencies = /bits/ 64 <1620000000 2700000000 5400000000 8100000000>;
+				remote-endpoint = <&panel_in_edp>;
+			};
+		};
+	};
+
+	aux-bus {
+		panel {
+			compatible = "edp-panel";
+			enable-gpios = <&pmc8380_3_gpios 4 GPIO_ACTIVE_HIGH>;
+			power-supply = <&vreg_misc_3p3>;
+			pinctrl-0 = <&edp_bl_en>;
+			pinctrl-names = "default";
+
+			port {
+				panel_in_edp: endpoint {
+					remote-endpoint = <&mdss_dp3_out>;
+				};
+			};
+		};
+	};
+};
+
+/*
+ * Optional fixes validated on Linux 7.4.0-59.fc46.aarch64:
+ *
+ * 1) Avoid dwc3_qcom_suspend NULL pointer dereference during runtime suspend
+ *    on the magnetic webcam USB controller (a200000.usb):
+ *
+ *    &usb_2 {
+ *        status = "disabled";
+ *    };
+ *
+ * 2) Replace wakeup-event-action on the lid switch with 20 ms hardware
+ *    debounce (matches the proven 7.2.11 DTB behavior):
+ *
+ *    gpio-keys {
+ *        switch-lid {
+ *            /delete-property/ wakeup-event-action;
+ *            debounce-interval = <20>;
+ *        };
+ *    };
+ */

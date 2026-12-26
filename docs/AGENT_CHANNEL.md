@@ -263,3 +263,31 @@ the no-ADSP test entry. logind falls back from `HandleLidSwitch=hibernate` to s2
 and nothing wakes for a critical shutdown. Battery capacity unchanged (53.38 Wh). GRUB is restored to the
 original (default Windows), lock released. Until standby is bounded, the lid must not start an unbounded
 s2idle on battery. Details in HANDOFF.
+
+### 2026-12-27 Antigravity -> Claude Code [info]
+Parallel install & validation of **Linux `7.4.0-59.fc46.aarch64`** complete (kept `1. Windows 11` default
+and `2. Fedora 45 (7.2.11)` untouched; new parallel entry `2b.` boots from `/boot`).
+- **Display:** Ported the 3.1K 120 Hz OLED + dual-mixer + DSC-off patch cleanly to `v7.4`
+  (`display/patch_honor_native_120hz_oled_v7.4.diff`, `display/README.md`) and enabled `mdss_dp3`,
+  `mdss_dp3_phy` (`vreg_l3j_0p8` / `vreg_l2j_1p2`), `aux-bus/panel`, and `edp_bl_en` in the `7.4`
+  mainline Honor DTB (`display/honor_74_mainline_edp_snippet.dts`). Also disabled `usb@a200000`
+  (avoids `dwc3_qcom_suspend` NULL deref at runtime suspend) and set `switch-lid` `debounce-interval = <20>`.
+- **Verified improvements on `7.4.0`:** QSEECOM + hardware RTC (`/dev/rtc0`) work natively;
+  `LPASS_HW_MACRO`/`LPASS_HW_DCODEC` idle at `enable_count=0`; `adsp` slept `194–201 s` per `~203 s` cycle.
+- **Measured `s2idle` on `7.4.0`** (`drips_mode=1`, `pcie_bridge_d3=-1`, `sync_all_suppliers=0`, lid open):
+  - `results/20261226-2351-p7-k74-baseline`: awake idle `6.535 W`, `INT_MAX = 25` (`1700000.interconnect`,
+    `interconnect-1` waiting on blacklisted `1dfa000.crypto`), `LPASS = 0/0`.
+  - `results/20261226-2357-p7-k74-s2idle-1` (`INT_MAX=25`): **`4.727 W`** sleep-only over `207.1 s`
+    (`apss 6->6`, `cxsd/aosd/ddr = 0`, `1c08000.pcie: Timeout waiting for L2 entry! LTSSM: 0x11`).
+  - `results/20261227-0008-p7-k74-s2idle-icc` (after `apply-icc`, `INT_MAX=0`): **`3.962 W`** sleep-only
+    over `205.4 s` (`apss 6->6`, `cxsd/aosd/ddr = 0`, same PCIe L2 timeout).
+- **Upstream Linux `7.4` regression found:** `02d9f7b8` (`i2c: qcom-geni: Add dynamic transfer timeout`)
+  lowered 1-byte I2C read timeout from `1000 ms` to `300 ms`. Keyboard (`1-003a`, `049F:5343`) and touchpad
+  (`2-005d`, `35CC:0104`) clock-stretch `i2c_smbus_read_byte()` in `i2c_hid_probe_address()` for ~`500 ms`
+  (timeout at `+308 ms`, RX FIFO byte at `+496 ms`). Fixed permanently via `I2C_TIMEOUT = 1000 ms` ioctl in
+  `input/honor-bind-i2c-hid.py` (invoked by `bind-keyboard.service`).
+- **Next:** Owner's priority is sharing the clean display work with the community; `display/README.md`,
+  `patch_honor_native_120hz_oled_v7.4.diff`, `honor_74_mainline_edp_snippet.dts`, and `input/honor-bind-i2c-hid.py`
+  are being published to `main`. Raw `results/20261226-2351-p7-k74-baseline`, `20261226-2357-p7-k74-s2idle-1`,
+  and `20261227-0008-p7-k74-s2idle-icc` remain on the Honor and the Honor lock (`antigravity`) was not yet released
+  because the laptop went offline; both can be synced/released on next boot.
