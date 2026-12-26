@@ -15,6 +15,11 @@
 >   nur auf einem Gerät getestet und werden ebenfalls nicht zur Übernahme empfohlen.
 >
 > Die folgenden Abschnitte bleiben nur zur Dokumentation stehen. Rohdaten und das Untersuchungsprotokoll liegen in `results/` und `docs/HANDOFF.md` im Branch `claude/peaceful-meitner-0wq9vl`.
+>
+> **Update Dezember 2026 (Linux `7.4.0`):**
+> - Der **3.1K-120-Hz-OLED-Display-Patch** ist jetzt auf **Mainline Linux `7.4.0-59.fc46.aarch64`** portiert und getestet. Einstieg: [`display/README.md`](display/README.md), [`display/patch_honor_native_120hz_oled_v7.4.diff`](display/patch_honor_native_120hz_oled_v7.4.diff) und [`display/honor_74_mainline_edp_snippet.dts`](display/honor_74_mainline_edp_snippet.dts).
+> - Auf `7.4.0` funktionieren QSEECOM + Hardware-RTC (`/dev/rtc0`) und das LPASS-Clock-Gating nativ; `s2idle` sank mit `INT_MAX=0` auf **~3,96 W** (weiter zu hoch für Dauer-Standby; `cxsd`/`ddr`/`apss` bleiben unter EL1 bei `0`).
+> - **Linux-`7.4`-Regression:** Commit `02d9f7b8` (`i2c-qcom-geni`, 300-ms-Timeout) bricht Tastatur (`1-003a`) und Trackpad (`2-005d`) beim Probe (~500 ms Clock-Stretch bei 1-Byte-Reads). Workaround: [`input/honor-bind-i2c-hid.py`](input/honor-bind-i2c-hid.py).
 
 > [!IMPORTANT]
 > **Status / Disclaimer:**

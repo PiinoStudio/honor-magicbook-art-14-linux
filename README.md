@@ -1,7 +1,7 @@
 # Honor MagicBook Art 14 Snapdragon (X1E80100) — Linux Support Toolkit
 
 [![Platform](https://img.shields.io/badge/Platform-Qualcomm%20Snapdragon%20X%20Elite%20(X1E80100)-blue.svg)](#)
-[![OS Tested](https://img.shields.io/badge/Tested%20on-Fedora%2045%20Beta%20(Linux%207.2.11%20ARM64)-brightgreen.svg)](#)
+[![OS Tested](https://img.shields.io/badge/Tested%20on-Fedora%2045%2F46%20(Linux%207.2.11%20%26%207.4.0%20ARM64)-brightgreen.svg)](#)
 [![Display](https://img.shields.io/badge/Display-Native%203.1K%20OLED%20%40%20120Hz-orange.svg)](#)
 [![License](https://img.shields.io/badge/License-GPL--2.0%20%2F%20BSD-lightgrey.svg)](#)
 
@@ -20,6 +20,11 @@
 >   ever tested on one unit and are not recommended for adoption either.
 >
 > The sections below are kept for reference only. Raw measurements and the investigation log are in `results/` and `docs/HANDOFF.md` on the branch `claude/peaceful-meitner-0wq9vl`.
+>
+> **December 2026 update (Linux `7.4.0`):**
+> - The **3.1K 120 Hz OLED display patch** is now ported and validated on **mainline Linux `7.4.0-59.fc46.aarch64`**. Start here: [`display/README.md`](display/README.md), [`display/patch_honor_native_120hz_oled_v7.4.diff`](display/patch_honor_native_120hz_oled_v7.4.diff), and [`display/honor_74_mainline_edp_snippet.dts`](display/honor_74_mainline_edp_snippet.dts).
+> - On `7.4.0`, native QSEECOM + hardware RTC (`/dev/rtc0`) and LPASS clock gating work out of the box, and `s2idle` improved to **~3.96 W** with `INT_MAX=0` (still too high for overnight standby; `cxsd`/`ddr`/`apss` remain `0` on EL1).
+> - **Linux `7.4` regression:** commit `02d9f7b8` (`i2c-qcom-geni` 300 ms dynamic timeout) breaks keyboard (`1-003a`) and touchpad (`2-005d`) probing (~500 ms clock stretch on 1-byte reads). Workaround: [`input/honor-bind-i2c-hid.py`](input/honor-bind-i2c-hid.py).
 
 > [!IMPORTANT]
 > **Status / Disclaimer:**
